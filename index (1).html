@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Stats de Spotify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-green-dark: #1aa34a;
+            --bg-primary: #121212;
+            --bg-secondary: #181818;
+            --bg-card: #282828;
+            --bg-card-hover: #333333;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --text-muted: #727272;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-screen .logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 2rem;
+        }
+
+        .login-screen h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-screen p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            max-width: 500px;
+        }
+
+        .client-id-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .client-id-section label {
+            display: block;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .client-id-section input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid var(--bg-card);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .client-id-section input:focus {
+            border-color: var(--spotify-green);
+        }
+
+        .client-id-section .help-text {
+            text-align: left;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .client-id-section .help-text a {
+            color: var(--spotify-green);
+            text-decoration: none;
+        }
+
+        .client-id-section .help-text a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--spotify-green);
+            color: #000;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 500px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-login:hover {
+            background: var(--spotify-green-dark);
+            transform: scale(1.04);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Main App */
+        .app {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .app.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--spotify-green);
+        }
+
+        .header .user-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .header .user-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-secondary);
+            padding: 8px 20px;
+            border-radius: 500px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        /* Title */
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--spotify-green);
+            color: #000;
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-primary);
+        }
+
+        /* Sections Grid */
+        .sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .sections {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .icon {
+            font-size: 1.5rem;
+        }
+
+        /* List Items */
+        .item-list {
+            list-style: none;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            cursor: default;
+        }
+
+        .item:hover {
+            background: var(--bg-card);
+        }
+
+        .item-rank {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .item-rank.top-3 {
+            color: var(--spotify-green);
+            font-size: 1.3rem;
+        }
+
+        .item-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .item-img.artist {
+            border-radius: 50%;
+        }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-detail {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .item-popularity {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .popularity-bar {
+            width: 50px;
+            height: 4px;
+            background: var(--bg-card);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .popularity-fill {
+            height: 100%;
+            background: var(--spotify-green);
+            border-radius: 2px;
+            transition: width 0.6s ease;
+        }
+
+        .popularity-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            min-width: 24px;
+            text-align: right;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--bg-card);
+            border-top-color: var(--spotify-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Error */
+        .error-msg {
+            background: #3d1515;
+            color: #ff6b6b;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Placeholder image */
+        .placeholder-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+
+        .placeholder-img.artist {
+            border-radius: 50%;
+        }
+
+        /* Spotify SVG icon */
+        .spotify-icon {
+            fill: var(--spotify-green);
+        }
+
+        /* Collapsible instructions */
+        .instructions-toggle {
+            background: none;
+            border: none;
+            color: var(--spotify-green);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .instructions-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .instructions {
+            display: none;
+            text-align: left;
+            margin-top: 1rem;
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 1.25rem;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .instructions.visible {
+            display: block;
+        }
+
+        .instructions ol {
+            padding-left: 1.25rem;
+        }
+
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        .instructions code {
+            background: var(--bg-primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--spotify-green);
+        }
+
+        /* Genre tags */
+        .genre-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .genre-tag {
+            background: var(--bg-card-hover);
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 500px;
+            text-transform: capitalize;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: var(--spotify-green);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <svg class="logo spotify-icon" viewBox="0 0 496 512" xmlns="http://www.w3.org/2000/svg">
+            <path d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8zm100.7 364.9c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4zm26.9-65.6c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm31-76.2c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z"/>
+        </svg>
+        <h1>Mis Stats de Spotify</h1>
+        <p>Descubre tus artistas y canciones mas escuchados del ultimo mes y del ultimo ano.</p>
+
+        <div class="client-id-section">
+            <label for="clientIdInput">Spotify Client ID</label>
+            <input type="text" id="clientIdInput" placeholder="Pega tu Client ID aqui..." />
+            <div class="help-text">
+                Necesitas un Client ID de <a href="https://developer.spotify.com/dashboard" target="_blank">Spotify Developer Dashboard</a>.
+                <br>
+                <button class="instructions-toggle" onclick="toggleInstructions()">
+                    Como obtener tu Client ID ▼
+                </button>
+                <div class="instructions" id="instructions">
+                    <ol>
+                        <li>Ve a <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> e inicia sesion.</li>
+                        <li>Haz clic en <strong>"Create app"</strong>.</li>
+                        <li>Pon cualquier nombre y descripcion.</li>
+                        <li>En <strong>Redirect URIs</strong>, agrega la URL donde se aloje esta pagina (ej: <code id="currentUrl">http://localhost</code>).</li>
+                        <li>En <strong>APIs used</strong>, selecciona <strong>Web API</strong>.</li>
+                        <li>Guarda y copia tu <strong>Client ID</strong> desde la pagina de Settings de la app.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-login" id="btnLogin" onclick="login()">
+            <svg width="24" height="24" viewBox="0 0 496 512" xmlns="http://www.w3.org/2000/svg">
+                <path d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8zm100.7 364.9c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4zm26.9-65.6c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm31-76.2c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z"/>
+            </svg>
+            Conectar con Spotify
+        </button>
+    </div>
+
+    <!-- LOADING SCREEN -->
+    <div class="loading" id="loadingScreen" style="display:none;">
+        <div class="spinner"></div>
+        <div class="loading-text">Cargando tus stats...</div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app" id="mainApp">
+        <div class="header">
+            <div class="user-info">
+                <img id="userAvatar" class="user-avatar" src="" alt="Avatar" />
+                <div>
+                    <div class="user-name" id="userName"></div>
+                    <div class="user-label">Spotify Stats</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Cerrar sesion</button>
+        </div>
+
+        <h1 class="page-title">Tu Musica</h1>
+        <p class="page-subtitle">Basado en tu historial de reproduccion de Spotify</p>
+
+        <div class="tabs">
+            <button class="tab active" data-range="short_term" onclick="switchRange('short_term', this)">Ultimo Mes</button>
+            <button class="tab" data-range="medium_term" onclick="switchRange('medium_term', this)">Ultimos 6 Meses</button>
+            <button class="tab" data-range="long_term" onclick="switchRange('long_term', this)">Ultimo Ano</button>
+        </div>
+
+        <div id="errorContainer"></div>
+
+        <div class="sections" id="contentSections">
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🎤</span> Top Artistas
+                </div>
+                <ul class="item-list" id="artistsList"></ul>
+            </div>
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🎵</span> Top Canciones
+                </div>
+                <ul class="item-list" id="tracksList"></ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            Datos proporcionados por la <a href="https://developer.spotify.com/documentation/web-api" target="_blank">Spotify Web API</a>
+        </div>
+    </div>
+
+    <script>
+        // ─── Configuration ───
+        const SCOPES = 'user-top-read';
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+        let ACCESS_TOKEN = null;
+        let currentRange = 'short_term';
+
+        // Set current URL in instructions
+        document.getElementById('currentUrl').textContent = REDIRECT_URI;
+
+        // ─── LocalStorage helpers ───
+        function saveClientId(id) {
+            localStorage.setItem('spotify_client_id', id);
+        }
+
+        function getClientId() {
+            return localStorage.getItem('spotify_client_id') || '';
+        }
+
+        // Pre-fill client ID if saved
+        document.getElementById('clientIdInput').value = getClientId();
+
+        // ─── PKCE Helpers ───
+        function generateRandomString(length) {
+            const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+            const values = crypto.getRandomValues(new Uint8Array(length));
+            return Array.from(values, v => possible[v % possible.length]).join('');
+        }
+
+        async function sha256(plain) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plain);
+            return window.crypto.subtle.digest('SHA-256', data);
+        }
+
+        function base64urlEncode(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let str = '';
+            bytes.forEach(b => str += String.fromCharCode(b));
+            return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        // ─── Auth (Authorization Code + PKCE) ───
+        async function login() {
+            const clientId = document.getElementById('clientIdInput').value.trim();
+            if (!clientId) {
+                alert('Por favor ingresa tu Spotify Client ID');
+                return;
+            }
+            saveClientId(clientId);
+
+            // Generate PKCE verifier and challenge
+            const codeVerifier = generateRandomString(64);
+            localStorage.setItem('spotify_code_verifier', codeVerifier);
+
+            const hashed = await sha256(codeVerifier);
+            const codeChallenge = base64urlEncode(hashed);
+
+            const authUrl = 'https://accounts.spotify.com/authorize' +
+                '?client_id=' + encodeURIComponent(clientId) +
+                '&response_type=code' +
+                '&redirect_uri=' + encodeURIComponent(REDIRECT_URI) +
+                '&scope=' + encodeURIComponent(SCOPES) +
+                '&code_challenge_method=S256' +
+                '&code_challenge=' + encodeURIComponent(codeChallenge) +
+                '&show_dialog=true';
+
+            window.location.href = authUrl;
+        }
+
+        async function exchangeCodeForToken(code) {
+            const clientId = getClientId();
+            const codeVerifier = localStorage.getItem('spotify_code_verifier');
+
+            if (!clientId || !codeVerifier) {
+                throw new Error('Faltan datos de autenticacion. Por favor inicia sesion de nuevo.');
+            }
+
+            const body = new URLSearchParams({
+                grant_type: 'authorization_code',
+                code: code,
+                redirect_uri: REDIRECT_URI,
+                client_id: clientId,
+                code_verifier: codeVerifier
+            });
+
+            const res = await fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error_description || err.error || 'Error al obtener token');
+            }
+
+            const data = await res.json();
+            ACCESS_TOKEN = data.access_token;
+            const expiresAt = Date.now() + (data.expires_in || 3600) * 1000;
+            localStorage.setItem('spotify_access_token', ACCESS_TOKEN);
+            localStorage.setItem('spotify_token_expiry', expiresAt.toString());
+            localStorage.removeItem('spotify_code_verifier');
+
+            // Store refresh token if provided
+            if (data.refresh_token) {
+                localStorage.setItem('spotify_refresh_token', data.refresh_token);
+            }
+        }
+
+        async function refreshAccessToken() {
+            const refreshToken = localStorage.getItem('spotify_refresh_token');
+            const clientId = getClientId();
+            if (!refreshToken || !clientId) return false;
+
+            try {
+                const body = new URLSearchParams({
+                    grant_type: 'refresh_token',
+                    refresh_token: refreshToken,
+                    client_id: clientId
+                });
+
+                const res = await fetch('https://accounts.spotify.com/api/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                });
+
+                if (!res.ok) return false;
+
+                const data = await res.json();
+                ACCESS_TOKEN = data.access_token;
+                const expiresAt = Date.now() + (data.expires_in || 3600) * 1000;
+                localStorage.setItem('spotify_access_token', ACCESS_TOKEN);
+                localStorage.setItem('spotify_token_expiry', expiresAt.toString());
+                if (data.refresh_token) {
+                    localStorage.setItem('spotify_refresh_token', data.refresh_token);
+                }
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function logout() {
+            ACCESS_TOKEN = null;
+            localStorage.removeItem('spotify_access_token');
+            localStorage.removeItem('spotify_token_expiry');
+            localStorage.removeItem('spotify_refresh_token');
+            localStorage.removeItem('spotify_code_verifier');
+            window.location.hash = '';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').classList.remove('active');
+            // Clean URL params
+            history.replaceState(null, '', window.location.pathname);
+        }
+
+        // ─── API calls ───
+        async function fetchSpotify(endpoint) {
+            const res = await fetch('https://api.spotify.com/v1' + endpoint, {
+                headers: { 'Authorization': 'Bearer ' + ACCESS_TOKEN }
+            });
+            if (!res.ok) {
+                // Try refreshing token on 401
+                if (res.status === 401) {
+                    const refreshed = await refreshAccessToken();
+                    if (refreshed) {
+                        const retry = await fetch('https://api.spotify.com/v1' + endpoint, {
+                            headers: { 'Authorization': 'Bearer ' + ACCESS_TOKEN }
+                        });
+                        if (retry.ok) return retry.json();
+                    }
+                }
+                const errBody = await res.text().catch(() => '');
+                let errMsg = 'Error ' + res.status;
+                try {
+                    const errJson = JSON.parse(errBody);
+                    errMsg = errJson.error?.message || errJson.error_description || errMsg;
+                    if (res.status === 403) {
+                        errMsg += '. Tu app de Spotify puede estar en modo desarrollo. Ve a developer.spotify.com/dashboard → tu app → Settings → User Management y agrega tu email de Spotify como usuario de prueba. Luego cierra sesion aqui y vuelve a conectar.';
+                    }
+                } catch {
+                    errMsg += ': ' + errBody;
+                }
+                throw new Error(errMsg);
+            }
+            return res.json();
+        }
+
+        async function loadProfile() {
+            try {
+                const profile = await fetchSpotify('/me');
+                const avatar = profile.images?.[0]?.url;
+                const avatarEl = document.getElementById('userAvatar');
+                if (avatar) {
+                    avatarEl.src = avatar;
+                    avatarEl.style.display = 'block';
+                } else {
+                    avatarEl.style.display = 'none';
+                }
+                document.getElementById('userName').textContent = profile.display_name || profile.id;
+            } catch (e) {
+                // Profile is optional, hide avatar and show generic name
+                document.getElementById('userAvatar').style.display = 'none';
+                document.getElementById('userName').textContent = 'Usuario de Spotify';
+            }
+        }
+
+        async function loadTopArtists(range) {
+            try {
+                const data = await fetchSpotify('/me/top/artists?time_range=' + range + '&limit=10');
+                renderArtists(data.items);
+            } catch (e) {
+                console.error('Error loading artists:', e);
+                document.getElementById('artistsList').innerHTML =
+                    '<li class="item"><span style="color:#ff6b6b">Error al cargar artistas: ' + escHtml(e.message) + '</span></li>';
+            }
+        }
+
+        async function loadTopTracks(range) {
+            try {
+                const data = await fetchSpotify('/me/top/tracks?time_range=' + range + '&limit=10');
+                renderTracks(data.items);
+            } catch (e) {
+                console.error('Error loading tracks:', e);
+                document.getElementById('tracksList').innerHTML =
+                    '<li class="item"><span style="color:#ff6b6b">Error al cargar canciones: ' + escHtml(e.message) + '</span></li>';
+            }
+        }
+
+        // ─── Render ───
+        function renderArtists(artists) {
+            const list = document.getElementById('artistsList');
+            if (!artists || artists.length === 0) {
+                list.innerHTML = '<li class="item"><span style="color:var(--text-muted)">No hay datos disponibles para este periodo.</span></li>';
+                return;
+            }
+            list.innerHTML = artists.map((a, i) => {
+                const img = a.images?.[a.images.length - 1]?.url;
+                const genres = (a.genres || []).slice(0, 3);
+                const genreTags = genres.map(g => '<span class="genre-tag">' + escHtml(g) + '</span>').join('');
+                return `
+                    <li class="item">
+                        <span class="item-rank ${i < 3 ? 'top-3' : ''}">${i + 1}</span>
+                        ${img
+                            ? '<img class="item-img artist" src="' + escHtml(img) + '" alt="' + escHtml(a.name) + '" loading="lazy" />'
+                            : '<div class="placeholder-img artist">🎤</div>'
+                        }
+                        <div class="item-info">
+                            <div class="item-name">${escHtml(a.name)}</div>
+                            ${genreTags ? '<div class="genre-tags">' + genreTags + '</div>' : ''}
+                        </div>
+                        <div class="item-popularity">
+                            <div class="popularity-bar"><div class="popularity-fill" style="width:${a.popularity}%"></div></div>
+                            <span class="popularity-text">${a.popularity}</span>
+                        </div>
+                    </li>`;
+            }).join('');
+        }
+
+        function renderTracks(tracks) {
+            const list = document.getElementById('tracksList');
+            if (!tracks || tracks.length === 0) {
+                list.innerHTML = '<li class="item"><span style="color:var(--text-muted)">No hay datos disponibles para este periodo.</span></li>';
+                return;
+            }
+            list.innerHTML = tracks.map((t, i) => {
+                const img = t.album?.images?.[t.album.images.length - 1]?.url;
+                const artists = (t.artists || []).map(a => a.name).join(', ');
+                const duration = formatDuration(t.duration_ms);
+                return `
+                    <li class="item">
+                        <span class="item-rank ${i < 3 ? 'top-3' : ''}">${i + 1}</span>
+                        ${img
+                            ? '<img class="item-img" src="' + escHtml(img) + '" alt="' + escHtml(t.name) + '" loading="lazy" />'
+                            : '<div class="placeholder-img">🎵</div>'
+                        }
+                        <div class="item-info">
+                            <div class="item-name">${escHtml(t.name)}</div>
+                            <div class="item-detail">${escHtml(artists)} &middot; ${escHtml(t.album?.name || '')}</div>
+                        </div>
+                        <div class="item-popularity">
+                            <span class="popularity-text" style="min-width:40px">${duration}</span>
+                        </div>
+                    </li>`;
+            }).join('');
+        }
+
+        // ─── Helpers ───
+        function escHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatDuration(ms) {
+            const mins = Math.floor(ms / 60000);
+            const secs = Math.floor((ms % 60000) / 1000);
+            return mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+
+        function showError(msg) {
+            document.getElementById('errorContainer').innerHTML =
+                '<div class="error-msg">' + escHtml(msg) + '</div>';
+        }
+
+        function clearError() {
+            document.getElementById('errorContainer').innerHTML = '';
+        }
+
+        function toggleInstructions() {
+            const el = document.getElementById('instructions');
+            el.classList.toggle('visible');
+        }
+
+        // ─── Tab switching ───
+        async function switchRange(range, btn) {
+            currentRange = range;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            clearError();
+            // Load independently so one failing doesn't block the other
+            await loadTopArtists(range);
+            await loadTopTracks(range);
+        }
+
+        // ─── Init ───
+        async function init() {
+            // Check for authorization code in URL (PKCE callback)
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const error = urlParams.get('error');
+
+            if (error) {
+                document.getElementById('loginScreen').style.display = 'flex';
+                alert('Error de autorizacion: ' + error);
+                history.replaceState(null, '', window.location.pathname);
+                return;
+            }
+
+            if (code) {
+                // Exchange authorization code for access token
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('loadingScreen').style.display = 'flex';
+                try {
+                    await exchangeCodeForToken(code);
+                    // Clean URL
+                    history.replaceState(null, '', window.location.pathname);
+                } catch (e) {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('loginScreen').style.display = 'flex';
+                    alert('Error al iniciar sesion: ' + e.message);
+                    history.replaceState(null, '', window.location.pathname);
+                    return;
+                }
+            }
+
+            // Check for stored token
+            if (!ACCESS_TOKEN) {
+                const stored = localStorage.getItem('spotify_access_token');
+                const expiry = parseInt(localStorage.getItem('spotify_token_expiry') || '0');
+                if (stored && Date.now() < expiry) {
+                    ACCESS_TOKEN = stored;
+                } else if (stored) {
+                    // Token expired, try refreshing
+                    const refreshed = await refreshAccessToken();
+                    if (!refreshed) {
+                        logout();
+                        document.getElementById('loginScreen').style.display = 'flex';
+                        return;
+                    }
+                }
+            }
+
+            if (!ACCESS_TOKEN) {
+                document.getElementById('loginScreen').style.display = 'flex';
+                return;
+            }
+
+            // Authenticated — load data
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('loadingScreen').style.display = 'flex';
+
+            // Load profile separately (optional, won't block data)
+            loadProfile();
+
+            // Load artists and tracks independently
+            await loadTopArtists(currentRange);
+            await loadTopTracks(currentRange);
+
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('mainApp').classList.add('active');
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
